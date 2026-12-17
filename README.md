@@ -1,5 +1,7 @@
 # CHROMARIFT
 
+**Play Online:** https://monish0502.github.io/CHROMARIFT/
+
 A stylized 3D Reality-Shift Action & Parkour web game built with **Three.js** and **TypeScript**, featuring a Spider-Verse cel-shaded look, an adaptive AI Chaos Director (`CHROMA-MIND`), mid-run Rift Mutations, projectile parrying, and **Rift Warden** boss encounters.
 
 ## Features
