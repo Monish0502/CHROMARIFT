@@ -1,0 +1,26 @@
+{
+  "name": "CHROMARIFT // Infinite Reality-Shift Action",
+  "short_name": "CHROMARIFT",
+  "description": "Stylized 3D Reality-Shift Action & Parkour game with an adaptive AI Chaos Director.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05060f",
+  "theme_color": "#00f6ff",
+  "categories": ["games", "action"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

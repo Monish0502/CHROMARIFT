@@ -33,6 +33,11 @@ import { WorldManager } from './world';
 import { CombatManager } from './combat';
 import { VfxManager } from './vfx';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export class ChromaRiftEngine {
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
@@ -100,6 +105,9 @@ export class ChromaRiftEngine {
   private hangarYaw = 0;
   private hangarDragging = false;
   private hangarLastX = 0;
+  private deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
+  private portraitAllowed = false;
+  private isTouchDevice = false;
 
   // DOM References
   private elTitle = document.getElementById('screen-title')!;
@@ -107,6 +115,8 @@ export class ChromaRiftEngine {
   private elDraft = document.getElementById('screen-draft')!;
   private elPause = document.getElementById('screen-pause')!;
   private elGameOver = document.getElementById('screen-gameover')!;
+  private elInstallModal = document.getElementById('screen-install')!;
+  private elRotateOverlay = document.getElementById('rotate-overlay')!;
   private elTouch = document.getElementById('touch-controls')!;
   private elBtnPause = document.getElementById('btn-pause')!;
   private elBtnSound = document.getElementById('btn-sound')!;
@@ -218,13 +228,43 @@ export class ChromaRiftEngine {
       ?.addEventListener('click', () => {
         this.audio.unlock();
         this.audio.playUiClick();
+        this.tryLockMobileLandscape();
         this.startRun(false);
       });
 
     document.getElementById('btn-play-daily')?.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.playUiClick();
+      this.tryLockMobileLandscape();
       this.startRun(true);
+    });
+
+    document.getElementById('btn-install-app')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      void this.handleInstallAppClick();
+    });
+
+    document.getElementById('btn-close-install')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elInstallModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-lock-landscape')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.tryLockMobileLandscape(true);
+    });
+
+    document.getElementById('btn-allow-portrait')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.portraitAllowed = true;
+      this.syncOrientationPrompt();
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e as BeforeInstallPromptEvent;
+      const btn = document.getElementById('btn-install-app');
+      if (btn) btn.classList.add('ready');
     });
 
     this.elBtnSound.addEventListener('click', () => {
@@ -288,7 +328,7 @@ export class ChromaRiftEngine {
   }
 
   private setupResponsiveEvents(): void {
-    window.addEventListener('resize', () => {
+    const handleResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       this.camera.aspect = w / h;
@@ -296,12 +336,67 @@ export class ChromaRiftEngine {
       this.renderer.setSize(w, h);
       this.composer.setSize(w, h);
       this.bloomPass.setSize(w, h);
+      this.syncOrientationPrompt();
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(handleResize, 120);
     });
 
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || coarsePointer) {
+      this.isTouchDevice = true;
       this.touchForced = true;
       this.elBtnTouch.classList.add('active');
     }
+    this.syncOrientationPrompt();
+  }
+
+  private syncOrientationPrompt(): void {
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const shouldPrompt =
+      this.isTouchDevice && isPortrait && !this.portraitAllowed;
+    this.elRotateOverlay.classList.toggle('hidden', !shouldPrompt);
+  }
+
+  private tryLockMobileLandscape(forceAttempt = false): void {
+    if (!this.isTouchDevice && !forceAttempt) return;
+    const docEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+    const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (reqFs) {
+      Promise.resolve(reqFs.call(docEl))
+        .then(() => {
+          const orientation = screen.orientation as ScreenOrientation & {
+            lock?: (mode: string) => Promise<void>;
+          };
+          return orientation?.lock?.('landscape');
+        })
+        .catch(() => {
+          // Ignore browsers (e.g. iOS Safari) that disallow programmatic orientation lock
+        });
+    } else {
+      const orientation = screen.orientation as ScreenOrientation & {
+        lock?: (mode: string) => Promise<void>;
+      };
+      orientation?.lock?.('landscape')?.catch(() => {});
+    }
+  }
+
+  private async handleInstallAppClick(): Promise<void> {
+    if (this.deferredInstallPrompt) {
+      try {
+        await this.deferredInstallPrompt.prompt();
+        await this.deferredInstallPrompt.userChoice;
+        this.deferredInstallPrompt = null;
+        return;
+      } catch {
+        // Fallback to modal instructions below
+      }
+    }
+    this.elInstallModal.classList.remove('hidden');
   }
 
   private syncTouchVisibility(): void {

@@ -11,6 +11,7 @@ export async function buildGame(minify = true) {
   await fs.mkdir(rootAssetsDir, { recursive: true });
   await fs.mkdir(distAssetsDir, { recursive: true });
 
+  // 1. Standard ESM bundle for Web & GitHub Pages
   await esbuild.build({
     entryPoints: [path.join(rootDir, 'src', 'main.ts')],
     bundle: true,
@@ -22,19 +23,67 @@ export async function buildGame(minify = true) {
     logLevel: 'info',
   });
 
-  // Sync built assets & index.html into dist/ for local dev/preview and Actions
-  await fs.copyFile(
-    path.join(rootAssetsDir, 'game.js'),
-    path.join(distAssetsDir, 'game.js')
+  // 2. Self-contained single-file offline HTML (IIFE works even over file://)
+  const iifeResult = await esbuild.build({
+    entryPoints: [path.join(rootDir, 'src', 'main.ts')],
+    bundle: true,
+    format: 'iife',
+    target: ['es2020'],
+    outdir: rootAssetsDir,
+    write: false,
+    minify: true,
+    sourcemap: false,
+    logLevel: 'silent',
+  });
+
+  let inlineJs = '';
+  let inlineCss = '';
+  for (const f of iifeResult.outputFiles) {
+    if (f.path.endsWith('.js')) inlineJs = f.text;
+    else if (f.path.endsWith('.css')) inlineCss = f.text;
+  }
+
+  const rawHtml = await fs.readFile(path.join(rootDir, 'index.html'), 'utf8');
+  const safeJs = inlineJs.replace(/<\/script/gi, '<\\/script');
+  const offlineHtml = rawHtml
+    .replace('<link rel="manifest" href="./manifest.webmanifest" />', '')
+    .replace(
+      '<link rel="stylesheet" href="./assets/game.css" />',
+      `<style>\n${inlineCss}\n</style>`
+    )
+    .replace(
+      '<script type="module" src="./assets/game.js"></script>',
+      `<script>\n${safeJs}\n</script>`
+    );
+
+  await fs.writeFile(
+    path.join(rootAssetsDir, 'CHROMARIFT-offline.html'),
+    offlineHtml,
+    'utf8'
   );
-  await fs.copyFile(
-    path.join(rootAssetsDir, 'game.css'),
-    path.join(distAssetsDir, 'game.css')
-  );
+
+  // 3. Sync everything to dist/ for local dev & GitHub Actions Pages
+  const assetFiles = await fs.readdir(rootAssetsDir);
+  for (const file of assetFiles) {
+    await fs.copyFile(
+      path.join(rootAssetsDir, file),
+      path.join(distAssetsDir, file)
+    );
+  }
   await fs.copyFile(
     path.join(rootDir, 'index.html'),
     path.join(distDir, 'index.html')
   );
+  for (const rootStatic of ['manifest.webmanifest', 'sw.js']) {
+    try {
+      await fs.copyFile(
+        path.join(rootDir, rootStatic),
+        path.join(distDir, rootStatic)
+      );
+    } catch {
+      // Optional during incremental builds
+    }
+  }
 }
 
 const isMain =
@@ -43,7 +92,7 @@ const isMain =
 if (isMain) {
   buildGame(true)
     .then(() => {
-      console.log('CHROMARIFT build complete -> assets/ & dist/');
+      console.log('CHROMARIFT build complete -> assets/ (including offline HTML) & dist/');
       process.exit(0);
     })
     .catch((err) => {

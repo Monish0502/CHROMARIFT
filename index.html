@@ -7,6 +7,12 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>CHROMARIFT // Infinite Reality-Shift Action</title>
+    <meta name="theme-color" content="#00f6ff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -85,6 +91,42 @@
                 <span class="btn-main">DAILY CHAOS</span>
                 <span id="daily-best-label" class="btn-sub">SHARED 24H SEED</span>
               </button>
+            </div>
+
+            <div class="utility-row">
+              <button id="btn-install-app" class="pill-action install">
+                <span>📲</span>
+                <span>INSTALL APP</span>
+              </button>
+              <a
+                id="btn-download-offline"
+                class="pill-action download"
+                href="./assets/CHROMARIFT-offline.html"
+                download="CHROMARIFT-offline.html"
+              >
+                <span>⬇</span>
+                <span>OFFLINE (.HTML)</span>
+              </a>
+              <a
+                id="btn-github-zip"
+                class="pill-action github"
+                href="https://github.com/Monish0502/CHROMARIFT/archive/refs/heads/main.zip"
+                target="_blank"
+                rel="noopener"
+              >
+                <span>📦</span>
+                <span>GITHUB ZIP</span>
+              </a>
+              <a
+                id="btn-github-repo"
+                class="pill-action github"
+                href="https://github.com/Monish0502/CHROMARIFT"
+                target="_blank"
+                rel="noopener"
+              >
+                <span>★</span>
+                <span>GITHUB</span>
+              </a>
             </div>
 
             <div class="controls-legend">
@@ -271,6 +313,72 @@
           <div class="modal-actions row">
             <button id="btn-retry" class="btn-comic primary">RUN IT BACK <kbd>R</kbd></button>
             <button id="btn-hangar" class="btn-comic secondary">HERO HANGAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALL / DOWNLOAD MODAL -->
+      <section id="screen-install" class="screen-overlay modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="go-kicker">PLAY ANYWHERE • OFFLINE READY</div>
+          <h2 class="modal-title">INSTALL OR DOWNLOAD CHROMARIFT</h2>
+          <p class="modal-sub">
+            Install as a fullscreen landscape app or download a standalone offline copy from GitHub.
+          </p>
+          <div class="install-steps">
+            <div class="install-step">
+              <strong>Android / Chrome / Edge:</strong> Tap browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>). Runs fullscreen in <b>landscape</b>.
+            </div>
+            <div class="install-step">
+              <strong>iPhone / iPad (Safari):</strong> Tap <b>Share</b> icon → <b>Add to Home Screen</b>, then rotate to <b>landscape</b>.
+            </div>
+            <div class="install-step">
+              <strong>Offline Single File (PC / Android):</strong> Download <code>CHROMARIFT-offline.html</code> below and open it directly without internet.
+            </div>
+          </div>
+          <div class="modal-actions row">
+            <a
+              class="btn-comic primary"
+              href="./assets/CHROMARIFT-offline.html"
+              download="CHROMARIFT-offline.html"
+            >
+              <span class="btn-main">DOWNLOAD OFFLINE HTML</span>
+              <span class="btn-sub">SINGLE PLAYABLE FILE</span>
+            </a>
+            <a
+              class="btn-comic secondary"
+              href="https://github.com/Monish0502/CHROMARIFT/archive/refs/heads/main.zip"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="btn-main">GITHUB SOURCE ZIP</span>
+              <span class="btn-sub">MONISH0502/CHROMARIFT</span>
+            </a>
+          </div>
+          <div style="margin-top: 10px">
+            <button id="btn-close-install" class="btn-comic danger" style="width: 100%">
+              <span class="btn-main">CLOSE</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOBILE PORTRAIT -> ROTATE TO LANDSCAPE OVERLAY -->
+      <section id="rotate-overlay" class="rotate-overlay hidden">
+        <div class="rotate-card">
+          <div class="phone-icon">📱</div>
+          <h2 class="rotate-title">ROTATE TO LANDSCAPE</h2>
+          <p class="rotate-sub">
+            CHROMARIFT is tuned for widescreen landscape mobile action. Rotate your phone sideways for the best view and thumb controls!
+          </p>
+          <div class="modal-actions">
+            <button id="btn-lock-landscape" class="btn-comic primary">
+              <span class="btn-main">LOCK LANDSCAPE &amp; FULLSCREEN</span>
+              <span class="btn-sub">AUTO-ROTATE ON SUPPORTED BROWSERS</span>
+            </button>
+            <button id="btn-allow-portrait" class="btn-comic danger">
+              <span class="btn-main">CONTINUE IN PORTRAIT</span>
+            </button>
           </div>
         </div>
       </section>
