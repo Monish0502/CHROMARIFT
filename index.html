@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>CHROMARIFT // Infinite Reality-Shift Action</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Stylized Spider-Verse Speed Lines & Glitch Chromatic Overlay -->
+      <div id="fx-speedlines" class="fx-layer"></div>
+      <div id="fx-vignette" class="fx-layer"></div>
+      <div id="fx-glitch" class="fx-layer"></div>
+      <div id="fx-flash" class="fx-layer"></div>
+
+      <!-- Floating Comic Popups Layer -->
+      <div id="popup-layer"></div>
+
+      <!-- Top Action Bar (Sound, Touch Toggle, Pause) -->
+      <div id="global-controls">
+        <button id="btn-sound" class="icon-pill" title="Toggle Audio (M)">
+          <span id="sound-icon">🔊</span>
+          <span class="pill-label">AUDIO</span>
+        </button>
+        <button id="btn-touch-toggle" class="icon-pill" title="Toggle On-Screen Touch Controls">
+          <span>🎮</span>
+          <span class="pill-label">TOUCH</span>
+        </button>
+        <button id="btn-pause" class="icon-pill hidden" title="Pause (Esc / P)">
+          <span>⏸</span>
+          <span class="pill-label">PAUSE</span>
+        </button>
+      </div>
+
+      <!-- TITLE / HERO HANGAR OVERLAY -->
+      <section id="screen-title" class="screen-overlay">
+        <div class="title-layout">
+          <div class="title-left">
+            <div class="title-badge">ADAPTIVE AI REALITY-SHIFT ACTION</div>
+            <h1 class="game-logo">
+              <span class="logo-chroma">CHROMA</span><span class="logo-rift">RIFT</span>
+            </h1>
+            <p class="game-tagline">
+              Zero scripted runs. An adaptive AI Director bends gravity, flips reality,
+              and evolves bosses around how <em>you</em> move.
+            </p>
+
+            <div class="record-strip">
+              <div class="record-cell">
+                <span class="rec-label">BEST SCORE</span>
+                <span id="title-best-score" class="rec-val">0</span>
+              </div>
+              <div class="record-cell">
+                <span class="rec-label">BEST DIST</span>
+                <span id="title-best-dist" class="rec-val">0m</span>
+              </div>
+              <div class="record-cell">
+                <span class="rec-label">SHARDS</span>
+                <span id="title-shards" class="rec-val cyan">0</span>
+              </div>
+              <div class="record-cell">
+                <span class="rec-label">TOP RANK</span>
+                <span id="title-best-rank" class="rec-val gold">D</span>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <button id="btn-play-infinite" class="btn-comic primary">
+                <span class="btn-main">ENTER INFINITE RIFT</span>
+                <span class="btn-sub">UNPREDICTABLE AI DIRECTOR</span>
+              </button>
+              <button id="btn-play-daily" class="btn-comic secondary">
+                <span class="btn-main">DAILY CHAOS</span>
+                <span id="daily-best-label" class="btn-sub">SHARED 24H SEED</span>
+              </button>
+            </div>
+
+            <div class="controls-legend">
+              <div class="ctrl-chip"><kbd>A D</kbd> / <kbd>← →</kbd> Carve & Wall-Run</div>
+              <div class="ctrl-chip"><kbd>W S</kbd> Surge / Brake</div>
+              <div class="ctrl-chip"><kbd>SPACE</kbd> Jump / Double Flip</div>
+              <div class="ctrl-chip"><kbd>SHIFT</kbd> / <kbd>RMB</kbd> Phase Dash</div>
+              <div class="ctrl-chip"><kbd>J</kbd> / <kbd>LMB</kbd> Slash / Parry / Slam</div>
+              <div class="ctrl-chip"><kbd>E</kbd> / <kbd>Q</kbd> Hyper Overdrive</div>
+            </div>
+          </div>
+
+          <div class="title-right">
+            <div class="suit-panel">
+              <div class="suit-header">
+                <span>HERO RIG // KAI-VEX</span>
+                <span id="suit-unlock-hint" class="suit-hint">PRISM ARMORY</span>
+              </div>
+              <div id="suit-list" class="suit-list"></div>
+              <div id="badge-strip" class="badge-strip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY HUD -->
+      <section id="hud-gameplay" class="hidden">
+        <!-- Top Left: Vitality, Shields, Dash, Overdrive -->
+        <div class="hud-top-left">
+          <div class="stat-card">
+            <div class="hp-row">
+              <span class="hud-label">CORE HP</span>
+              <div id="hud-shields" class="shield-pips"></div>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+            </div>
+            <div class="sub-bars">
+              <div class="mini-bar-wrap">
+                <span class="mini-label">DASH</span>
+                <div class="bar-track mini-track">
+                  <div id="hud-dash-fill" class="bar-fill dash-fill"></div>
+                </div>
+              </div>
+              <div class="mini-bar-wrap">
+                <span class="mini-label">OVERDRIVE <kbd>E</kbd></span>
+                <div class="bar-track mini-track">
+                  <div id="hud-overdrive-fill" class="bar-fill od-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="hud-mutations-bar" class="mutations-pills"></div>
+        </div>
+
+        <!-- Top Center: Reality Mode + Next Shift / Boss Health -->
+        <div class="hud-top-center">
+          <div id="reality-banner" class="reality-card">
+            <div class="reality-top">
+              <span id="hud-mode-tag" class="mode-tag">DIMENSION // 01</span>
+              <span id="hud-mode-name" class="mode-name">NEON OVERDRIVE</span>
+            </div>
+            <div class="shift-track">
+              <div id="hud-shift-fill" class="shift-fill"></div>
+            </div>
+            <div id="hud-mode-sub" class="mode-sub">STANDARD GRAVITY • HIGH SPEED</div>
+          </div>
+
+          <div id="boss-banner" class="boss-card hidden">
+            <div class="boss-top">
+              <span class="boss-tag">⚠ RIFT WARDEN</span>
+              <span id="boss-name" class="boss-name">AEGIS-ZERO</span>
+            </div>
+            <div class="boss-track">
+              <div id="boss-hp-fill" class="boss-fill"></div>
+            </div>
+            <div id="boss-hint" class="boss-hint">SLASH RED ORBS TO PARRY & SHATTER CORE!</div>
+          </div>
+        </div>
+
+        <!-- Top Right: Style Rank, Score, Distance, Combo -->
+        <div class="hud-top-right">
+          <div class="rank-card">
+            <div id="hud-rank-badge" class="rank-letter rank-D">D</div>
+            <div class="score-block">
+              <div id="hud-score" class="score-val">000,000</div>
+              <div class="meta-row">
+                <span id="hud-distance">0m</span>
+                <span class="dot">•</span>
+                <span id="hud-speed">120 KM/H</span>
+                <span class="dot">•</span>
+                <span id="hud-shards" class="cyan">◆ 0</span>
+              </div>
+              <div id="hud-combo-wrap" class="combo-wrap hidden">
+                <span id="hud-combo" class="combo-num">x1</span>
+                <span class="combo-label">COMBO</span>
+                <div class="combo-bar">
+                  <div id="hud-combo-fill" class="combo-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Left Telemetry Feed: AI Chaos Director Observations -->
+        <div id="director-feed" class="director-feed"></div>
+
+        <!-- Center Reality Shift Announcement -->
+        <div id="shift-announce" class="shift-announce hidden">
+          <div id="shift-announce-tag" class="sa-tag">CHROMA-MIND SHIFT</div>
+          <div id="shift-announce-title" class="sa-title">ZERO-G FLUX</div>
+          <div id="shift-announce-sub" class="sa-sub">GRAVITY REDUCED • AIR COMBOS BOOSTED</div>
+        </div>
+      </section>
+
+      <!-- RIFT MUTATION DRAFT MODAL -->
+      <section id="screen-draft" class="screen-overlay modal-backdrop hidden">
+        <div class="draft-container">
+          <div class="draft-header">
+            <span class="draft-kicker">RIFT PORTAL BREACHED</span>
+            <h2 class="draft-title">CHOOSE YOUR REALITY MUTATION</h2>
+            <p class="draft-sub">Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or tap a card to evolve your strider</p>
+          </div>
+          <div id="draft-cards" class="draft-cards"></div>
+        </div>
+      </section>
+
+      <!-- PAUSE MODAL -->
+      <section id="screen-pause" class="screen-overlay modal-backdrop hidden">
+        <div class="modal-card">
+          <h2 class="modal-title">RIFT PAUSED</h2>
+          <p class="modal-sub">Catch your breath. The Chaos Director is waiting.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-comic primary">RESUME RUN</button>
+            <button id="btn-restart-pause" class="btn-comic secondary">RESTART</button>
+            <button id="btn-quit-title" class="btn-comic danger">RETURN TO HANGAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER SUMMARY -->
+      <section id="screen-gameover" class="screen-overlay modal-backdrop hidden">
+        <div class="gameover-card">
+          <div class="go-header">
+            <div>
+              <div class="go-kicker">SIGNAL SEVERED</div>
+              <h2 class="go-title">RIFT RUN COMPLETE</h2>
+            </div>
+            <div id="go-rank-stamp" class="go-rank">S</div>
+          </div>
+
+          <div id="go-new-record" class="new-record-banner hidden">★ NEW PERSONAL RECORD ★</div>
+
+          <div class="go-grid">
+            <div class="go-stat">
+              <span class="go-lbl">FINAL SCORE</span>
+              <span id="go-score" class="go-val">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-lbl">DISTANCE</span>
+              <span id="go-dist" class="go-val">0m</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-lbl">SHARDS BANKED</span>
+              <span id="go-shards" class="go-val cyan">+0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-lbl">MAX COMBO</span>
+              <span id="go-combo" class="go-val">0x</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-lbl">PARRIES / GRAZES</span>
+              <span id="go-skills" class="go-val">0 / 0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-lbl">WARDENS SLAIN</span>
+              <span id="go-bosses" class="go-val gold">0</span>
+            </div>
+          </div>
+
+          <div id="go-badges-unlocked" class="go-badges hidden"></div>
+
+          <div class="modal-actions row">
+            <button id="btn-retry" class="btn-comic primary">RUN IT BACK <kbd>R</kbd></button>
+            <button id="btn-hangar" class="btn-comic secondary">HERO HANGAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOBILE / TOUCH VIRTUAL CONTROLS -->
+      <div id="touch-controls" class="touch-layer hidden">
+        <div id="touch-stick-zone" class="touch-stick-zone">
+          <div id="touch-stick-base" class="stick-base">
+            <div id="touch-stick-knob" class="stick-knob"></div>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <button id="touch-btn-od" class="touch-btn od hidden">HYPER</button>
+          <button id="touch-btn-dash" class="touch-btn dash">DASH</button>
+          <button id="touch-btn-strike" class="touch-btn strike">SLASH</button>
+          <button id="touch-btn-jump" class="touch-btn jump">JUMP</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
