@@ -3,42 +3,47 @@ import * as path from 'node:path';
 import * as esbuild from 'esbuild-wasm';
 
 const rootDir = process.cwd();
+const rootAssetsDir = path.join(rootDir, 'assets');
 const distDir = path.join(rootDir, 'dist');
-const assetsDir = path.join(distDir, 'assets');
+const distAssetsDir = path.join(distDir, 'assets');
 
 export async function buildGame(minify = true) {
-  await fs.mkdir(assetsDir, { recursive: true });
+  await fs.mkdir(rootAssetsDir, { recursive: true });
+  await fs.mkdir(distAssetsDir, { recursive: true });
 
   await esbuild.build({
     entryPoints: [path.join(rootDir, 'src', 'main.ts')],
     bundle: true,
     format: 'esm',
     target: ['es2022'],
-    outfile: path.join(assetsDir, 'game.js'),
+    outfile: path.join(rootAssetsDir, 'game.js'),
     minify,
-    sourcemap: !minify,
+    sourcemap: false,
     logLevel: 'info',
   });
 
-  const rawHtml = await fs.readFile(path.join(rootDir, 'index.html'), 'utf8');
-  const builtHtml = rawHtml
-    .replace(
-      '</head>',
-      '    <link rel="stylesheet" href="./assets/game.css" />\n  </head>'
-    )
-    .replace(
-      '<script type="module" src="/src/main.ts"></script>',
-      '<script type="module" src="./assets/game.js"></script>'
-    );
-
-  await fs.writeFile(path.join(distDir, 'index.html'), builtHtml, 'utf8');
+  // Sync built assets & index.html into dist/ for local dev/preview and Actions
+  await fs.copyFile(
+    path.join(rootAssetsDir, 'game.js'),
+    path.join(distAssetsDir, 'game.js')
+  );
+  await fs.copyFile(
+    path.join(rootAssetsDir, 'game.css'),
+    path.join(distAssetsDir, 'game.css')
+  );
+  await fs.copyFile(
+    path.join(rootDir, 'index.html'),
+    path.join(distDir, 'index.html')
+  );
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve('scripts/build.mjs');
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve('scripts/build.mjs');
 if (isMain) {
   buildGame(true)
     .then(() => {
-      console.log('CHROMARIFT build complete -> dist/');
+      console.log('CHROMARIFT build complete -> assets/ & dist/');
       process.exit(0);
     })
     .catch((err) => {
