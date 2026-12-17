@@ -8,10 +8,12 @@ A stylized 3D Reality-Shift Action & Parkour web game built with **Three.js** an
 
 ## Install or Download the Game
 
-- **Play & Install as App (Recommended — Mobile Landscape & Desktop):**
-  Open **[https://monish0502.github.io/CHROMARIFT/](https://monish0502.github.io/CHROMARIFT/)** and click **INSTALL APP** (or *Add to Home Screen* on iPhone/Android, or the install icon in Chrome/Edge). Runs fullscreen in **landscape orientation** on mobile with offline support!
-- **Download Single-File Offline Game (No Server Required):**
-  **[Download `CHROMARIFT-offline.html`](https://monish0502.github.io/CHROMARIFT/assets/CHROMARIFT-offline.html)** — save the single file and double-click it on Windows, Mac, Linux, or Android to play offline anytime.
+- **Download Android APK (Landscape Native App):**
+  **[Download `CHROMARIFT.apk`](https://monish0502.github.io/CHROMARIFT/assets/CHROMARIFT.apk)** — install directly on Android 7.0+ phones/tablets. Automatically runs fullscreen in **landscape** with offline WebGL gameplay and touch controls!
+- **Play & Install as Web App (iPhone / Android / Desktop):**
+  Open **[https://monish0502.github.io/CHROMARIFT/](https://monish0502.github.io/CHROMARIFT/)** and tap **INSTALL PWA** (or *Add to Home Screen* on iOS/Android).
+- **Download Single-File Offline Game (PC / Mac / Linux):**
+  **[Download `CHROMARIFT-offline.html`](https://monish0502.github.io/CHROMARIFT/assets/CHROMARIFT-offline.html)** — save the single file and double-click it to play offline anytime.
 - **Download Full Source Code (ZIP):**
   **[Download `CHROMARIFT-main.zip`](https://github.com/Monish0502/CHROMARIFT/archive/refs/heads/main.zip)**
 

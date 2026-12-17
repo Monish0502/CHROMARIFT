@@ -345,10 +345,22 @@ export class ChromaRiftEngine {
     });
 
     const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || coarsePointer) {
+    const isApk = window.location.search.includes('apk=1');
+    const isOfflineFile = window.location.protocol === 'file:';
+
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || coarsePointer || isApk) {
       this.isTouchDevice = true;
       this.touchForced = true;
       this.elBtnTouch.classList.add('active');
+    }
+
+    if (isApk || isOfflineFile) {
+      document.getElementById('btn-install-app')?.classList.add('hidden');
+      document.getElementById('btn-download-offline')?.classList.add('hidden');
+      if (isApk) {
+        document.getElementById('btn-download-apk')?.classList.add('hidden');
+        this.portraitAllowed = true;
+      }
     }
     this.syncOrientationPrompt();
   }

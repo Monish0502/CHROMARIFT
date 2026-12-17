@@ -1,5 +1,11 @@
 node_modules/
 dist/
+android/build/
+android/debug.keystore
+android/app/src/main/assets/www/
+*.keystore
+*.jks
+*.idsig
 .vscode/
 *.log
 .DS_Store
